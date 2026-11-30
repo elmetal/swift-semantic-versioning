@@ -9,7 +9,7 @@
 /// ```
 ///
 /// 比較と等価性は仕様 §11 の優先順位に従う。ビルドメタデータは優先順位に影響しないので、
-/// `1.0.0+a` と `1.0.0+b` は `==` で等しい。ビルドメタデータまで含めて比べるには `isIdentical(to:)` を使う。
+/// `1.0.0+a` と `1.0.0+b` は ``==(_:_:)`` で等しい。ビルドメタデータまで含めて比べるには ``isIdentical(to:)`` を使う。
 public struct SemanticVersion: Sendable {
     /// 不変条件: `components.isWellFormed`。
     ///
@@ -44,7 +44,7 @@ public struct SemanticVersion: Sendable {
 
     /// UTF-8 のバイト列からバージョンを作る。
     ///
-    /// 仕様の BNF で妥当でなければ `nil`。
+    /// 仕様の BNF で妥当でなければ `nil`。受け付ける範囲は ``init(_:)`` と同じ。
     public init?(utf8 bytes: some Sequence<UInt8>) {
         guard let components = Parser.parse(Array(bytes)[...]) else {
             return nil
@@ -58,14 +58,24 @@ public struct SemanticVersion: Sendable {
 extension SemanticVersion: LosslessStringConvertible {
     /// 文字列からバージョンを作る。
     ///
-    /// 仕様の BNF で妥当でなければ `nil`。
+    /// 仕様の BNF で妥当でなければ `nil`。文法から外れる文字列を緩く解釈することはない。
+    ///
+    /// ```swift
+    /// SemanticVersion("1.2")       // nil: 数値は 3 つ必要
+    /// SemanticVersion("v1.2.3")    // nil: 接頭辞は付けられない
+    /// SemanticVersion("01.2.3")    // nil: 先頭ゼロは不可
+    /// SemanticVersion("1.2.3-01")  // nil: 数値のプレリリース識別子も先頭ゼロは不可
+    /// SemanticVersion("1.2.3+01")  // 妥当: ビルド識別子は先頭ゼロを許す
+    /// SemanticVersion(" 1.2.3")    // nil: 前後の空白は不可
+    /// ```
     public init?(_ description: String) {
         self.init(utf8: description.utf8)
     }
 
     /// バージョン文字列。
     ///
-    /// 作るときに渡した文字列と一致する。
+    /// この文字列を ``init(_:)`` に渡すと、ビルドメタデータまで同じバージョンに戻る。
+    /// 文字列から作ったバージョンでは、渡した文字列と一致する。
     public var description: String {
         String(decoding: Parser.render(components), as: UTF8.self)
     }
@@ -130,6 +140,9 @@ extension SemanticVersion {
 
     /// マイナーの繰り上げ: このバージョンより高く、パッチが 0 である通常バージョンのうち、最も低いもの。
     ///
+    /// パッチが 0 のプレリリース版なら、対応する通常バージョンになる。それ以外はマイナーを 1 上げ、パッチを 0 にする。
+    /// 結果にプレリリースとビルドメタデータは付かない。
+    ///
     /// ```swift
     /// SemanticVersion("1.2.3")!.nextMinor       // 1.3.0
     /// SemanticVersion("1.2.3-rc.1")!.nextMinor  // 1.3.0
@@ -141,6 +154,9 @@ extension SemanticVersion {
     }
 
     /// メジャーの繰り上げ: このバージョンより高く、マイナーとパッチが 0 である通常バージョンのうち、最も低いもの。
+    ///
+    /// マイナーとパッチが 0 のプレリリース版なら、対応する通常バージョンになる。
+    /// それ以外はメジャーを 1 上げ、マイナーとパッチを 0 にする。結果にプレリリースとビルドメタデータは付かない。
     ///
     /// ```swift
     /// SemanticVersion("1.2.3")!.nextMajor       // 2.0.0
@@ -158,12 +174,38 @@ extension SemanticVersion {
 extension SemanticVersion: Comparable {
     /// 優先順位が等しい。
     ///
-    /// ビルドメタデータは無視する。
+    /// ビルドメタデータは無視する。``hash(into:)`` も同じ範囲をハッシュするので、ビルドメタデータだけが違うバージョンは
+    /// `Set` や `Dictionary` で 1 つにまとまる。ビルドメタデータまで比べるには ``isIdentical(to:)`` を使う。
+    ///
+    /// ```swift
+    /// let a = SemanticVersion("1.0.0+linux")!
+    /// let b = SemanticVersion("1.0.0+macos")!
+    ///
+    /// a == b             // true
+    /// Set([a, b]).count  // 1
+    /// ```
     public static func == (lhs: SemanticVersion, rhs: SemanticVersion) -> Bool {
         Precedence.precedenceEqual(lhs.components, rhs.components)
     }
 
     /// 左辺の優先順位が右辺より低い。
+    ///
+    /// 仕様 §11 に従い、メジャー、マイナー、パッチの順に数値として比べる。すべて等しければ、次の規則で決まる。
+    ///
+    /// - プレリリース版は、対応する通常バージョンより低い。
+    /// - プレリリース識別子は左から順に比べ、最初に異なる識別子で決まる。
+    /// - 数字だけの識別子どうしは数値として比べ、それ以外の識別子どうしは ASCII 順で比べる。
+    ///   数字だけの識別子は、そうでない識別子より低い。
+    /// - 先行する識別子がすべて等しければ、識別子が多い方が高い。
+    /// - ビルドメタデータは無視する。
+    ///
+    /// ```swift
+    /// let versions = ["1.0.0", "1.0.0-rc.1", "1.0.0-alpha", "1.0.0-beta.11", "1.0.0-beta.2"]
+    ///     .compactMap { SemanticVersion($0) }
+    ///
+    /// versions.sorted().map(\.description)
+    /// // ["1.0.0-alpha", "1.0.0-beta.2", "1.0.0-beta.11", "1.0.0-rc.1", "1.0.0"]
+    /// ```
     public static func < (lhs: SemanticVersion, rhs: SemanticVersion) -> Bool {
         Precedence.less(lhs.components, rhs.components)
     }
@@ -172,9 +214,9 @@ extension SemanticVersion: Comparable {
 extension SemanticVersion {
     /// ビルドメタデータまで含めて同じバージョンかどうか。
     ///
-    /// `description` が等しいことと同じ。
+    /// ``description`` が等しいことと同じ。
     ///
-    /// `==` は優先順位の等しさで、ビルドメタデータを無視する。
+    /// ``==(_:_:)`` は優先順位の等しさで、ビルドメタデータを無視する。
     ///
     /// ```swift
     /// let a = SemanticVersion("1.0.0+a")!
@@ -189,7 +231,9 @@ extension SemanticVersion {
 }
 
 extension SemanticVersion: Hashable {
-    /// `==` と整合するよう、ビルドメタデータはハッシュに含めない。
+    /// ``==(_:_:)`` と整合するよう、ビルドメタデータはハッシュに含めない。
+    ///
+    /// ビルドメタデータだけが違うバージョンは、`Set` や `Dictionary` で同じキーになる。
     public func hash(into hasher: inout Hasher) {
         hasher.combine(components.major)
         hasher.combine(components.minor)
