@@ -35,6 +35,8 @@ targets: [
 
 ## Usage
 
+The API reference is at <https://elmetal.github.io/swift-semantic-versioning/documentation/semanticversioning/> (in Japanese).
+
 ```swift
 import SemanticVersioning
 ```
@@ -156,6 +158,13 @@ To check the proofs and regenerate the test vectors, install [Lean](https://lean
 cd Formal
 lake build
 lake exe vectors ../Tests/SemanticVersioningTests/Vectors
+```
+
+The API reference is built with [DocC](https://www.swift.org/documentation/docc/) and published to GitHub Pages from `main`. To build it locally and open it at <http://localhost:8000/>:
+
+```bash
+Scripts/build-docs.sh .build/docs
+python3 -m http.server --directory .build/docs
 ```
 
 ## License

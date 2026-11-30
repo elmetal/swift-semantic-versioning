@@ -35,6 +35,8 @@ targets: [
 
 ## 使い方
 
+API リファレンスは <https://elmetal.github.io/swift-semantic-versioning/documentation/semanticversioning/> にあります。
+
 ```swift
 import SemanticVersioning
 ```
@@ -156,6 +158,13 @@ swift format --in-place --recursive Sources Tests Package.swift
 cd Formal
 lake build
 lake exe vectors ../Tests/SemanticVersioningTests/Vectors
+```
+
+API リファレンスは [DocC](https://www.swift.org/documentation/docc/) で作り、`main` から GitHub Pages に公開しています。手元で作って <http://localhost:8000/> で見るには、次を実行します。
+
+```bash
+Scripts/build-docs.sh .build/docs
+python3 -m http.server --directory .build/docs
 ```
 
 ## ライセンス
