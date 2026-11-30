@@ -231,8 +231,9 @@ extension SemanticVersion {
 }
 
 extension SemanticVersion: Hashable {
-    /// ``==(_:_:)`` と整合するよう、ビルドメタデータはハッシュに含めない。
+    /// ビルドメタデータを除いてハッシュする。
     ///
+    /// ``==(_:_:)`` で等しいバージョンが同じハッシュ値になるようにするためである。
     /// ビルドメタデータだけが違うバージョンは、`Set` や `Dictionary` で同じキーになる。
     public func hash(into hasher: inout Hasher) {
         hasher.combine(components.major)
