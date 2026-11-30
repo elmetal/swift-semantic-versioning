@@ -4,8 +4,7 @@ Semantic Versioning 2.0.0 のバージョン文字列を解析し、優先順位
 
 ## Overview
 
-``SemanticVersion`` は [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html) のバージョンを表す。
-仕様の BNF で妥当な文字列からだけ作れるので、値があれば、それは妥当なバージョンである。
+``SemanticVersion`` は [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html) のバージョンを表す。仕様の BNF で妥当な文字列からだけ作れるので、値があれば、それは妥当なバージョンである。
 
 ```swift
 import SemanticVersioning
