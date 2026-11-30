@@ -37,6 +37,19 @@ jobs:
             exit 1
           fi
 
+  # 整形とドキュメントコメントの規則。設定は .swift-format にある。
+  #
+  # macOS で実行する。要約を 1 文にする規則は、macOS では NaturalLanguage で文を区切るが、
+  # Linux では ASCII のピリオドしか文末と見なさないので、「。」で終わる要約がすべて違反になる。
+  swift-format:
+    name: swift-format
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo xcode-select -s /Applications/Xcode_27.2.app
+      - run: swift format --version
+      - run: swift format lint --strict --recursive --parallel Sources Tests Package.swift
+
   swift-linux:
     name: Swift (Linux)
     runs-on: ubuntu-latest

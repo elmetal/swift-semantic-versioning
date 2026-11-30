@@ -10,7 +10,7 @@ let package = Package(
         .library(
             name: "SemanticVersioning",
             targets: ["SemanticVersioning"]
-        ),
+        )
     ],
     targets: [
         // Targets are the basic building blocks of a package, defining a module or a test suite.
@@ -18,7 +18,7 @@ let package = Package(
         .target(
             name: "SemanticVersioning",
             swiftSettings: [
-                .enableUpcomingFeature("ApproachableConcurrency"),
+                .enableUpcomingFeature("ApproachableConcurrency")
             ],
         ),
         .testTarget(
@@ -27,7 +27,7 @@ let package = Package(
             // Formal/ の Lean から `lake exe vectors` で生成したテストベクタ。
             resources: [.copy("Vectors")],
             swiftSettings: [
-                .enableUpcomingFeature("ApproachableConcurrency"),
+                .enableUpcomingFeature("ApproachableConcurrency")
             ],
         ),
     ]

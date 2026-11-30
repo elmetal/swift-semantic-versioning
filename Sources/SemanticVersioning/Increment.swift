@@ -41,7 +41,9 @@ enum Digits {
 }
 
 enum Increment {
-    /// パッチの繰り上げ。プレリリース版なら、対応する通常バージョンにする。
+    /// パッチの繰り上げ。
+    ///
+    /// プレリリース版なら、対応する通常バージョンにする。
     ///
     /// Lean: `Components.nextPatch`
     static func nextPatch(_ c: Components) -> Components {
@@ -56,7 +58,9 @@ enum Increment {
         }
     }
 
-    /// マイナーの繰り上げ。パッチが 0 のプレリリース版なら、対応する通常バージョンにする。
+    /// マイナーの繰り上げ。
+    ///
+    /// パッチが 0 のプレリリース版なら、対応する通常バージョンにする。
     ///
     /// Lean: `Components.nextMinor`
     static func nextMinor(_ c: Components) -> Components {
@@ -71,7 +75,9 @@ enum Increment {
         }
     }
 
-    /// メジャーの繰り上げ。マイナーとパッチが 0 のプレリリース版なら、対応する通常バージョンにする。
+    /// メジャーの繰り上げ。
+    ///
+    /// マイナーとパッチが 0 のプレリリース版なら、対応する通常バージョンにする。
     ///
     /// Lean: `Components.nextMajor`
     static func nextMajor(_ c: Components) -> Components {

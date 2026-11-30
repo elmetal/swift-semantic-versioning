@@ -12,6 +12,7 @@
 /// `1.0.0+a` と `1.0.0+b` は `==` で等しい。ビルドメタデータまで含めて比べるには `isIdentical(to:)` を使う。
 public struct SemanticVersion: Sendable {
     /// 不変条件: `components.isWellFormed`。
+    ///
     /// 入るのは `Parser.parse` の結果か、妥当性を保つと証明済みの操作の結果だけである。
     let components: Components
 
@@ -21,7 +22,9 @@ public struct SemanticVersion: Sendable {
         self.components = components
     }
 
-    /// 数値からバージョンを作る。プレリリースとビルドメタデータは付かない。
+    /// 数値からバージョンを作る。
+    ///
+    /// プレリリースとビルドメタデータは付かない。
     ///
     /// ```swift
     /// SemanticVersion(major: 1, minor: 2, patch: 3).description  // "1.2.3"
@@ -30,15 +33,18 @@ public struct SemanticVersion: Sendable {
     /// `UInt` に収まらない値は、文字列から作る。
     public init(major: UInt, minor: UInt, patch: UInt) {
         // Lean: `Version.toComponents`(妥当性は `Version.WF.toComponents_wf`)
-        self.init(wellFormed: Components(
-            major: Digits.decimal(major),
-            minor: Digits.decimal(minor),
-            patch: Digits.decimal(patch),
-            preRelease: [],
-            build: []))
+        self.init(
+            wellFormed: Components(
+                major: Digits.decimal(major),
+                minor: Digits.decimal(minor),
+                patch: Digits.decimal(patch),
+                preRelease: [],
+                build: []))
     }
 
-    /// UTF-8 のバイト列からバージョンを作る。仕様の BNF で妥当でなければ `nil`。
+    /// UTF-8 のバイト列からバージョンを作る。
+    ///
+    /// 仕様の BNF で妥当でなければ `nil`。
     public init?(utf8 bytes: some Sequence<UInt8>) {
         guard let components = Parser.parse(Array(bytes)[...]) else {
             return nil
@@ -50,12 +56,16 @@ public struct SemanticVersion: Sendable {
 // MARK: - 文字列との変換
 
 extension SemanticVersion: LosslessStringConvertible {
-    /// 文字列からバージョンを作る。仕様の BNF で妥当でなければ `nil`。
+    /// 文字列からバージョンを作る。
+    ///
+    /// 仕様の BNF で妥当でなければ `nil`。
     public init?(_ description: String) {
         self.init(utf8: description.utf8)
     }
 
-    /// バージョン文字列。作るときに渡した文字列と一致する。
+    /// バージョン文字列。
+    ///
+    /// 作るときに渡した文字列と一致する。
     public var description: String {
         String(decoding: Parser.render(components), as: UTF8.self)
     }
@@ -64,7 +74,9 @@ extension SemanticVersion: LosslessStringConvertible {
 // MARK: - 構成要素
 
 extension SemanticVersion {
-    /// メジャーバージョンの 10 進表記。桁数に上限がないので文字列で返す。
+    /// メジャーバージョンの 10 進表記。
+    ///
+    /// 桁数に上限がないので文字列で返す。
     public var major: String {
         String(decoding: components.major, as: UTF8.self)
     }
@@ -79,12 +91,16 @@ extension SemanticVersion {
         String(decoding: components.patch, as: UTF8.self)
     }
 
-    /// プレリリース識別子。プレリリース版でなければ空。
+    /// プレリリース識別子。
+    ///
+    /// プレリリース版でなければ空。
     public var prereleaseIdentifiers: [String] {
         components.preRelease.map { String(decoding: $0, as: UTF8.self) }
     }
 
-    /// ビルドメタデータの識別子。なければ空。
+    /// ビルドメタデータの識別子。
+    ///
+    /// なければ空。
     public var buildMetadataIdentifiers: [String] {
         components.build.map { String(decoding: $0, as: UTF8.self) }
     }
@@ -140,7 +156,9 @@ extension SemanticVersion {
 // MARK: - 優先順位
 
 extension SemanticVersion: Comparable {
-    /// 優先順位が等しい。ビルドメタデータは無視する。
+    /// 優先順位が等しい。
+    ///
+    /// ビルドメタデータは無視する。
     public static func == (lhs: SemanticVersion, rhs: SemanticVersion) -> Bool {
         Precedence.precedenceEqual(lhs.components, rhs.components)
     }
@@ -152,7 +170,9 @@ extension SemanticVersion: Comparable {
 }
 
 extension SemanticVersion {
-    /// ビルドメタデータまで含めて同じバージョンかどうか。`description` が等しいことと同じ。
+    /// ビルドメタデータまで含めて同じバージョンかどうか。
+    ///
+    /// `description` が等しいことと同じ。
     ///
     /// `==` は優先順位の等しさで、ビルドメタデータを無視する。
     ///
