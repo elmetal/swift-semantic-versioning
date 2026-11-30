@@ -37,6 +37,16 @@ jobs:
             exit 1
           fi
 
+  # 整形とドキュメントコメントの規則。設定は .swift-format にある。
+  swift-format:
+    name: swift-format
+    runs-on: ubuntu-latest
+    container: swift:6.4
+    steps:
+      - uses: actions/checkout@v7
+      - run: swift format --version
+      - run: swift format lint --strict --recursive --parallel Sources Tests Package.swift
+
   swift-linux:
     name: Swift (Linux)
     runs-on: ubuntu-latest

@@ -143,6 +143,13 @@ huge.nextMajor.description                               // "1844674407370955161
 swift test
 ```
 
+整形とドキュメントコメントは [swift-format](https://github.com/swiftlang/swift-format) で検査します。設定は [`.swift-format`](.swift-format) にあります。
+
+```bash
+swift format lint --strict --recursive Sources Tests Package.swift
+swift format --in-place --recursive Sources Tests Package.swift
+```
+
 証明の検査とテストベクタの再生成には [Lean](https://lean-lang.org/) を入れて、次を実行します。
 
 ```bash

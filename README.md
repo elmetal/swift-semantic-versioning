@@ -143,6 +143,13 @@ Details are in [`Formal/README.md`](Formal/README.md) (in Japanese).
 swift test
 ```
 
+Formatting and documentation comments are checked with [swift-format](https://github.com/swiftlang/swift-format), configured in [`.swift-format`](.swift-format):
+
+```bash
+swift format lint --strict --recursive Sources Tests Package.swift
+swift format --in-place --recursive Sources Tests Package.swift
+```
+
 To check the proofs and regenerate the test vectors, install [Lean](https://lean-lang.org/) and run:
 
 ```bash
