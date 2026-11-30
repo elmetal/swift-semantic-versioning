@@ -7,7 +7,9 @@
 enum Parser {
     // MARK: 分割
 
-    /// 最初の区切りバイトの前と後ろに分ける。区切りバイトがなければ後ろは `nil`。
+    /// 最初の区切りバイトの前と後ろに分ける。
+    ///
+    /// 区切りバイトがなければ後ろは `nil`。
     ///
     /// Lean: `SemVer.splitFirst`
     static func splitFirst(
@@ -19,7 +21,9 @@ enum Parser {
         return (s[s.startIndex..<i], s[(i + 1)..<s.endIndex])
     }
 
-    /// すべての区切りバイトで分割する。結果は必ず 1 個以上の区間を持つ。
+    /// すべての区切りバイトで分割する。
+    ///
+    /// 結果は必ず 1 個以上の区間を持つ。
     ///
     /// Lean: `SemVer.splitOn`(先頭の区間と残りの区間の組を、1 本の配列として返す)
     static func splitOn(_ sep: UInt8, _ s: ArraySlice<UInt8>) -> [ArraySlice<UInt8>] {
@@ -35,7 +39,9 @@ enum Parser {
 
     // MARK: 文字列から構成要素へ
 
-    /// `-` または `+` の後ろをドットで識別子に分ける。その部分がなければ空列。
+    /// `-` または `+` の後ろをドットで識別子に分ける。
+    ///
+    /// その部分がなければ空列。
     ///
     /// Lean: `SemVer.parseIdentifiers`
     static func parseIdentifiers(_ s: ArraySlice<UInt8>?) -> [[UInt8]] {
@@ -45,7 +51,9 @@ enum Parser {
         return splitOn(Ascii.dot, s).map { Array($0) }
     }
 
-    /// コア部分をドットで 3 つに分け、構成要素を組み立てる。ちょうど 3 つでなければ失敗する。
+    /// コア部分をドットで 3 つに分け、構成要素を組み立てる。
+    ///
+    /// ちょうど 3 つでなければ失敗する。
     ///
     /// Lean: `SemVer.assemble`
     static func assemble(
@@ -65,6 +73,7 @@ enum Parser {
     }
 
     /// 識別子の中身を検査せずに分解する。
+    ///
     /// 最初の `+` でビルドメタデータを切り離し、残りを最初の `-` でコアとプレリリースに分ける。
     ///
     /// Lean: `SemVer.decompose`
@@ -86,7 +95,9 @@ enum Parser {
 
     // MARK: 構成要素から文字列へ
 
-    /// 識別子の列をドットで連結する。列が空なら、その部分自体がない。
+    /// 識別子の列をドットで連結する。
+    ///
+    /// 列が空なら、その部分自体がない。
     ///
     /// Lean: `SemVer.joinIdentifiers`(内部の連結は `SemVer.join`)
     static func joinIdentifiers(_ identifiers: [[UInt8]]) -> [UInt8]? {

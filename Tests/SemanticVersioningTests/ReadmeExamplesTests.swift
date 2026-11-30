@@ -2,6 +2,7 @@ import SemanticVersioning
 import Testing
 
 /// README.md と README.ja.md に載せているコード例が、書いてあるとおりに動くことを確かめる。
+///
 /// README の例を変えたら、ここも合わせて変える。公開 API だけを使う。
 @Suite("README のコード例")
 struct ReadmeExamplesTests {
@@ -49,11 +50,13 @@ struct ReadmeExamplesTests {
         #expect(Set([a, b]).count == 1)
     }
 
-    @Test("繰り上げの表", arguments: [
-        ("1.2.3", "1.2.4", "1.3.0", "2.0.0"),
-        ("1.2.3-rc.1", "1.2.3", "1.3.0", "2.0.0"),
-        ("1.2.0-rc.1", "1.2.0", "1.2.0", "2.0.0"),
-    ])
+    @Test(
+        "繰り上げの表",
+        arguments: [
+            ("1.2.3", "1.2.4", "1.3.0", "2.0.0"),
+            ("1.2.3-rc.1", "1.2.3", "1.3.0", "2.0.0"),
+            ("1.2.0-rc.1", "1.2.0", "1.2.0", "2.0.0"),
+        ])
     func incrementTable(_ string: String, _ patch: String, _ minor: String, _ major: String) throws {
         let version = try #require(SemanticVersion(string))
         #expect(version.nextPatch.description == patch)
