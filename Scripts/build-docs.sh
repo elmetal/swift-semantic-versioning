@@ -22,9 +22,12 @@ fi
 # コンパイラの作業ディレクトリに左右されないよう、絶対パスで渡す。
 symbol_graphs=$PWD/.build/symbol-graphs
 mkdir -p "$symbol_graphs"
+# `!=` や `>` のように標準ライブラリのプロトコルから継承しただけのメンバーは、
+# 「Inherited from ...」という定型文のページになるだけなので出力しない。
 swift build --target SemanticVersioning \
     -Xswiftc -emit-symbol-graph \
-    -Xswiftc -emit-symbol-graph-dir -Xswiftc "$symbol_graphs"
+    -Xswiftc -emit-symbol-graph-dir -Xswiftc "$symbol_graphs" \
+    -Xswiftc -symbol-graph-skip-synthesized-members
 
 "${docc[@]}" convert Sources/SemanticVersioning/Documentation.docc \
     --additional-symbol-graph-dir "$symbol_graphs" \
