@@ -21,7 +21,7 @@
 - ``buildMetadataIdentifiers``
 - ``isPrerelease``
 
-### 優先順位を比べる
+### 比べる
 
 - ``<(_:_:)``
 - ``==(_:_:)``
