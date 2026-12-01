@@ -145,7 +145,7 @@ Details are in [`Formal/README.md`](Formal/README.md) (in Japanese).
 swift test
 ```
 
-Formatting and documentation comments are checked with [swift-format](https://github.com/swiftlang/swift-format), configured in [`.swift-format`](.swift-format):
+The documentation comments follow [STYLEGUIDE.md](STYLEGUIDE.md) (in Japanese). Formatting and documentation comments are checked with [swift-format](https://github.com/swiftlang/swift-format), configured in [`.swift-format`](.swift-format):
 
 ```bash
 swift format lint --strict --recursive Sources Tests Package.swift

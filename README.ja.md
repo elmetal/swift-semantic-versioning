@@ -145,7 +145,7 @@ huge.nextMajor.description                               // "1844674407370955161
 swift test
 ```
 
-整形とドキュメントコメントは [swift-format](https://github.com/swiftlang/swift-format) で検査します。設定は [`.swift-format`](.swift-format) にあります。
+整形とドキュメントコメントは [swift-format](https://github.com/swiftlang/swift-format) で検査します。設定は [`.swift-format`](.swift-format) にあります。ドキュメントコメントの書き方は [STYLEGUIDE.md](STYLEGUIDE.md) にあります。
 
 ```bash
 swift format lint --strict --recursive Sources Tests Package.swift
