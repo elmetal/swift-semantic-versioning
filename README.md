@@ -167,6 +167,12 @@ Scripts/build-docs.sh .build/docs
 python3 -m http.server --directory .build/docs
 ```
 
+The documentation comments are in Japanese, where a line break inside a paragraph shows up as a stray space on the published page. To check the built site for those (CI runs this too):
+
+```bash
+swift Scripts/lint-docs.swift .build/docs
+```
+
 ## License
 
 [MIT](LICENSE)

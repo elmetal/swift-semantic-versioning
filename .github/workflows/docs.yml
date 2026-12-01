@@ -23,6 +23,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: Scripts/build-docs.sh _site --hosting-base-path swift-semantic-versioning
+      # 段落の途中の改行は、日本語では余分な半角スペースになる。出力したページを調べて、あれば失敗させる。
+      - run: swift Scripts/lint-docs.swift _site
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:

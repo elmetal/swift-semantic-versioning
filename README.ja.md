@@ -167,6 +167,12 @@ Scripts/build-docs.sh .build/docs
 python3 -m http.server --directory .build/docs
 ```
 
+ドキュメントコメントの段落を途中で改行すると、公開されるページに余分な半角スペースが入ります。作ったサイトにそれがないことを、次で検査します。CI でも実行しています。
+
+```bash
+swift Scripts/lint-docs.swift .build/docs
+```
+
 ## ライセンス
 
 [MIT](LICENSE)
